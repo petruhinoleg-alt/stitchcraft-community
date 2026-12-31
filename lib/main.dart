@@ -4,9 +4,8 @@ import 'dart:typed_data' show Uint8List;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show compute, LicenseRegistry, LicenseEntryWithLineBreaks;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:image/image.dart' as im;
 import 'package:sqflite/sqflite.dart';
 

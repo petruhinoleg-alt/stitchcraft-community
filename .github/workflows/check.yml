@@ -1,0 +1,31 @@
+name: Check Community
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: community-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Flutter stable
+        run: |
+          git clone --quiet --single-branch --depth 1 --branch stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Set up Android host
+        run: |
+          flutter config --no-analytics
+          flutter --version
+          python3 prepare.py
+          flutter pub get
+      - run: dart analyze
+      - run: flutter test
+      - run: flutter build apk --debug

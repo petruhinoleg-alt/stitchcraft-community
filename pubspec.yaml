@@ -1,0 +1,35 @@
+name: stitchcraft_community
+description: Make cross-stitch patterns from images, edit stitches and track progress offline.
+version: 0.1.0+1
+publish_to: none
+environment:
+  sdk: ">=3.9.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  file_picker: 11.0.2
+  image: ^4.5.4
+  pdf: ^3.11.3
+  sqflite: ^2.4.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/mark.png
+    - assets/irises.jpg
+    - assets/irises.json
+    - assets/floss.json
+    - assets/Regular.ttf
+    - assets/Floss.txt
+    - assets/OFL.txt
+  fonts:
+    - family: ChartFont
+      fonts:
+        - asset: assets/Regular.ttf
+    - family: Manrope
+      fonts:
+        - asset: assets/Manrope.ttf

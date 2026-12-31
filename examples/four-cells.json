@@ -1,0 +1,11 @@
+{
+  "kind": "pattern",
+  "w": 2, "h": 2, "ct": 14,
+  "threads": [
+    ["DMC", "B5200", "Snow white", "#ffffff"],
+    ["DMC", "310", "Black", "#000000"]
+  ],
+  "cells": "AQACAQ==",
+  "done": "AQAAAA==",
+  "catalog": 1, "total": 3, "completed": 1, "colors": 2
+}

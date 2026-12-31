@@ -26,6 +26,17 @@ void main() {
     expect(jsonDecode(encoded)['completed'], 10);
   });
 
+  test('The documented four-cell example imports with exact progress', () {
+    final guide = File('FORMAT.md').readAsStringSync();
+    final json = guide.split('```json').last.split('```').first;
+    final p = sc.Pattern.read(jsonDecode(json));
+    expect([p.w, p.h, p.ct], [2, 2, 14]);
+    expect(p.cells, orderedEquals([1, 0, 2, 1]));
+    expect(p.done, orderedEquals([1, 0, 0, 0]));
+    expect(p.distribution(true), [1, 1, 1]);
+    expect(p.pack(thumbnail: false), equals(jsonDecode(json)));
+  });
+
   test('Invalid thread IDs and marks on blank cells are rejected', () {
     final p = sc.Pattern(2, 1, 14, [thread]);
     final saved = p.pack();

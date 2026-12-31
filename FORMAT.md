@@ -11,7 +11,7 @@ Save this as `sample.json` in UTF-8 and choose **Import a Community backup**. Th
   "kind": "pattern",
   "w": 2, "h": 2, "ct": 14,
   "threads": [
-    ["DMC", "B5200", "Snow white", "#FFFFFF"],
+    ["DMC", "B5200", "Snow white", "#ffffff"],
     ["DMC", "310", "Black", "#000000"]
   ],
   "cells": "AQACAQ==",

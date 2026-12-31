@@ -2,6 +2,8 @@
 
 [English](README.md) · [Проверки сборки](https://github.com/petruhinoleg-alt/stitchcraft-community/actions/workflows/check.yml) · [Сообщить об ошибке](https://github.com/petruhinoleg-alt/stitchcraft-community/issues)
 
+[Выпуски на GitHub](https://github.com/petruhinoleg-alt/stitchcraft-community/releases) · [Что изменилось](CHANGELOG.md) · [Безопасность](SECURITY.md)
+
 Преврати фотографию в схему вышивки крестиком, подбери нитки и отмечай готовые стежки. Генератор и редактор работают на устройстве без регистрации и подключения к серверу.
 
 ![Пример вышивки «Ирисы»](assets/stitched.jpg)

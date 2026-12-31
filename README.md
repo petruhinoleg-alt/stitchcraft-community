@@ -2,6 +2,8 @@
 
 [По-русски](README.ru.md) · [Build checks](https://github.com/petruhinoleg-alt/stitchcraft-community/actions/workflows/check.yml) · [Report a problem](https://github.com/petruhinoleg-alt/stitchcraft-community/issues)
 
+[Source releases](https://github.com/petruhinoleg-alt/stitchcraft-community/releases) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+
 Turn a photo into a counted cross-stitch chart, pick a thread palette and mark each stitch as you go. The chart editor works on your device without an account or a server.
 
 ![Cross-stitch preview of Irises, a demonstration pattern bundled with StitchCraft](assets/stitched.jpg)

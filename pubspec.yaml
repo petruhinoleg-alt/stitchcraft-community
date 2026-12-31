@@ -3,12 +3,13 @@ description: Make cross-stitch patterns from images, edit stitches and track pro
 version: 0.1.0+1
 publish_to: none
 environment:
-  sdk: ">=3.9.0 <4.0.0"
+  sdk: ">=3.14.4 <4.0.0"
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  material_ui: ^1.1.0
   file_picker: 11.0.2
   image: ^4.5.4
   pdf: ^3.11.3

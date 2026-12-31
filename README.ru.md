@@ -31,7 +31,7 @@
 
 Это исходная версия StitchCraft Community с собственным интерфейсом. Она использует генератор на Dart, отрисовку символов, палитру и демонстрационные материалы StitchCraft. Коммерческие функции PRO и покупки остаются в отдельной версии. Подписанного установщика в этой поставке нет.
 
-Установи [Flutter stable](https://docs.flutter.dev/get-started/install) с Dart 3.9 или новее и Python 3.10+. Для Android нужны Android SDK и эмулятор или телефон. Для iOS требуется macOS с Xcode. Проверь окружение командой `flutter doctor`.
+Установи [Flutter 3.50.4](https://docs.flutter.dev/get-started/install) с Dart 3.14.4 или новее и Python 3.10+. Для Android нужны Android SDK и эмулятор или телефон. Для iOS требуется macOS с Xcode. Проверь окружение командой `flutter doctor`.
 
 В PowerShell на Windows выполни команды по порядку.
 
@@ -44,7 +44,7 @@ flutter test
 flutter run
 ```
 
-В macOS и Linux используй `python3 prepare.py`. Скрипт создаёт только недостающие каталоги платформ из шаблона установленного Flutter. Для Community используется отдельный идентификатор приложения. Изменения в сгенерированных каталогах не отслеживаются Git.
+В macOS и Linux используй `python3 prepare.py`. Скрипт создаёт недостающие каталоги платформ из шаблона Flutter. При повторном запуске он также проверяет совместимость модуля выбора файлов с Gradle. Для Community используется отдельный идентификатор приложения. Изменения в сгенерированных каталогах не отслеживаются Git.
 
 Для тестовой сборки Android выполни `flutter build apk --debug`. Результат появится в `build/app/outputs/flutter-apk/app-debug.apk`. Сборку iOS нужно проверять отдельно на macOS.
 

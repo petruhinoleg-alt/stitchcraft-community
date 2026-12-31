@@ -31,7 +31,7 @@ Color matching and thread lengths are estimates. Check a physical swatch before 
 
 This is the Community source edition for Flutter. It uses the StitchCraft Dart conversion engine, vector drawing code, palette and sample artwork with a separate mobile interface. The store edition's purchases, PRO tools and private services are outside this repository. There is no signed installer included here.
 
-Install [Flutter stable](https://docs.flutter.dev/get-started/install) with Dart 3.9 or later and Python 3.10+. For Android, set up the Android SDK and a device or emulator. For iOS, use macOS with Xcode. Check your environment with `flutter doctor`.
+Install [Flutter 3.50.4](https://docs.flutter.dev/get-started/install) with Dart 3.14.4 or later and Python 3.10+. For Android, set up the Android SDK and a device or emulator. For iOS, use macOS with Xcode. Check your environment with `flutter doctor`.
 
 ```sh
 git clone https://github.com/petruhinoleg-alt/stitchcraft-community.git
@@ -42,7 +42,7 @@ flutter test
 flutter run
 ```
 
-On Windows use `py -3 prepare.py` instead of `python3 prepare.py`. The script generates only missing platform folders from the installed Flutter template, under a separate Community identifier. Existing platform folders stay untouched. Keep custom changes to generated files backed up outside the checkout.
+On Windows use `py -3 prepare.py` instead of `python3 prepare.py`. The script generates only missing platform folders from the installed Flutter template, under a separate Community identifier. On subsequent runs it only adds the file picker compatibility fix if the Community Android host needs it. Keep custom changes to generated files backed up outside the checkout.
 
 For an Android development build run `flutter build apk --debug`. The result is in `build/app/outputs/flutter-apk/app-debug.apk`. This build is intended for local testing. The Android workflow runs analysis, tests and a debug build. It does not publish binaries. An iOS build requires a separate check on macOS.
 

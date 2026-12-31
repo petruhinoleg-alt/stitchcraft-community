@@ -10,6 +10,7 @@ import 'package:image/image.dart' as im;
 import 'package:sqflite/sqflite.dart';
 
 import 'identity.dart';
+import 'imports.dart';
 import 'pattern.dart' as sc;
 import 'render.dart';
 import 'stitch_mark.dart';
@@ -52,13 +53,7 @@ class StitchApp extends StatelessWidget {
 
 typedef Job = ({Uint8List bytes, String catalog, String brand, int width, int limit, int count, int turns, bool smooth});
 sc.Pattern convertPhoto(Job job) {
-  final decoder=im.findDecoderForData(job.bytes);
-  if(decoder==null) throw const FormatException();
-  if(decoder is! im.JpegDecoder && decoder is! im.PngDecoder) throw const FormatException();
-  final info=decoder.startDecode(job.bytes);
-  if(info==null || info.width*info.height>16000000 || info.width<1 || info.height<1) {
-    throw const FormatException();
-  }
+  final decoder = checkedDecoder(job.bytes);
   final raw=decoder.decodeFrame(0);
   if(raw==null) throw const FormatException();
   final frame=sc.Frame(turns:job.turns).apply(
@@ -111,17 +106,27 @@ class _LibraryState extends State<Library> {
     } finally { if(mounted) setState(()=>busy=false); }
   }
   Future<void> choose(bool backup) async {
-    final pick=await FilePicker.pickFiles(type:FileType.custom,
-      allowedExtensions:backup?['json']:['jpg','jpeg','png'],withData:true);
-    if(pick==null || !mounted) return;
-    final bytes=pick.files.single.bytes;
-    if(bytes==null || bytes.length>(backup?2000000:25000000)) throw const FormatException();
-    final name=pick.files.single.name.replaceFirst(RegExp(r'\.[^.]+$'),'');
-    if(backup){
+    final pick = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: backup ? ['json'] : ['jpg', 'jpeg', 'png'],
+      withData: false,
+    );
+    if (pick == null || !mounted) return;
+    final file = pick.files.single;
+    final path = file.path;
+    if (path == null || file.size > (backup ? maxBackupBytes : maxPhotoBytes)) {
+      throw const FormatException();
+    }
+    final name = file.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
+    if (backup) {
+      final bytes = await readBounded(path, maxBackupBytes);
+      if (!mounted) return;
       final p=sc.Pattern.read(jsonDecode(utf8.decode(bytes)));
       if(p.threads.length>48) throw const FormatException();
       await edit(p,name);
     }else{
+      final bytes = await compute(readPhoto, path);
+      if (!mounted) return;
       final p=await Navigator.of(context).push<sc.Pattern>(
         MaterialPageRoute(builder:(_)=>Setup(bytes)));
       if(p!=null && mounted) await edit(p,name);
@@ -194,7 +199,9 @@ class _SetupState extends State<Setup> {
     String t(String en,String ru)=>tr(c,en,ru);
     return Scaffold(appBar:AppBar(title:Text(t('New pattern','Новая схема'))),
       body:SafeArea(child:AbsorbPointer(absorbing:busy,child:ListView(padding:const EdgeInsets.all(20),children:[
-        SizedBox(height:180,child:RotatedBox(quarterTurns:turns,child:Image.memory(widget.bytes,cacheWidth:720,fit:BoxFit.contain,
+        SizedBox(height:180,child:RotatedBox(quarterTurns:turns,child:Image(
+          image:ResizeImage(MemoryImage(widget.bytes),width:720,height:720,policy:ResizeImagePolicy.fit),
+          fit:BoxFit.contain,
           errorBuilder:(_,e,s)=>const Icon(Icons.broken_image)))),
         IconButton(onPressed:()=>setState(()=>turns=(turns+1)%4),tooltip:t('Rotate','Повернуть'),icon:const Icon(Icons.rotate_right)),
         Text(t('Width · $width stitches','Ширина · $width крестиков')),

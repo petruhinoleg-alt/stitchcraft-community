@@ -25,6 +25,8 @@ Turn a photo into a counted cross-stitch chart, pick a thread palette and mark e
 | PNG | One-pixel-per-stitch color preview |
 | JSON | Community chart, colors and completion marks for reimport |
 
+[Read the chart format](FORMAT.md) to build a compatible importer. The guide includes a four-cell test pattern and a Python example for checking the bundled chart without Flutter.
+
 Color matching and thread lengths are estimates. Check a physical swatch before buying thread. The included Anchor equivalents are approximate.
 
 ## Build from source

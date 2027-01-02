@@ -174,9 +174,20 @@ jobs:
           set -euo pipefail
           sha256sum -c SHA256SUMS.txt
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          # Newer SDK tools may use different per-user directories on Linux.
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           image="system-images;android-35;google_apis;x86_64"
           sdkmanager --install "emulator" "$image" >/dev/null
-          echo no | avdmanager create avd --force --name community --package "$image"
+          avd="$ANDROID_AVD_HOME/community.avd"
+          avdmanager create avd --force --name community --package "$image" --path "$avd" --device pixel <<< no
+          test -s "$avd/config.ini"
+          if ! test -s "$ANDROID_AVD_HOME/community.ini"; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/community.ini"
+          fi
+          emulator -list-avds | grep -Fx community
           if ! test -w /dev/kvm; then
             if command -v setfacl >/dev/null; then
               sudo setfacl -m "u:$(id -un):rw" /dev/kvm
@@ -194,13 +205,18 @@ jobs:
           done
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
           adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
           adb install -r StitchCraft-Community.apk
           adb shell am start -W -n app.stitchcraft.community/.MainActivity | tee start.txt
           grep -Fq 'Status: ok' start.txt
           sleep 8
-          adb shell pidof app.stitchcraft.community
+          adb shell pidof app.stitchcraft.community || { adb logcat -d -b crash | tail -50; exit 1; }
           adb shell dumpsys activity activities > activities.txt
-          grep -Ei '(topResumedActivity|mResumedActivity|ResumedActivity).*app\.stitchcraft\.community' activities.txt
+          if ! grep -Ei '(topResumedActivity|mResumedActivity|ResumedActivity).*app\.stitchcraft\.community' activities.txt; then
+            adb shell dumpsys window windows | grep -E 'mCurrentFocus.*app\.stitchcraft\.community'
+          fi
 
   publish:
     needs: [build, launch]

@@ -25,3 +25,11 @@ ios/
 *.sqlite*
 coverage/
 __pycache__/
+*.pfx
+*.b64
+*.pkcs12
+*.der
+*.idsig
+keystore*
+*Keystore*
+*Password.txt

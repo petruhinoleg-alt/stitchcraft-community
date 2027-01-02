@@ -1,6 +1,7 @@
 """Generate isolated Android / iOS hosts using the installed Flutter SDK."""
 from pathlib import Path
 import shutil
+import sys
 import subprocess
 import tempfile
 import plistlib
@@ -37,6 +38,18 @@ def configure_android(folder):
                       encoding="utf-8")
 
 
+def unsigned_release(folder):
+    """Keep signing material off the build runner. Sign only in the release job."""
+    script = folder / "app/build.gradle.kts"
+    source = script.read_text(encoding="utf-8")
+    default = 'signingConfig = signingConfigs.getByName("debug")'
+    if default not in source:
+        if 'signingConfig = null' in source:
+            return
+        raise RuntimeError("Review signing configuration for this Flutter template")
+    script.write_text(source.replace(default, 'signingConfig = null'), encoding="utf-8")
+
+
 def main():
     flutter = shutil.which("flutter")
     if not flutter:
@@ -65,6 +78,9 @@ def main():
                     plistlib.dump(cfg, out, sort_keys=False)
             else:
                 configure_android(app / "android")
+                resources = app / "android/app/src/main/res"
+                for icon in resources.glob("mipmap-*/ic_launcher.png"):
+                    shutil.copyfile(ROOT / "assets/mark.png", icon)
                 path = app / "android/app/src/main/AndroidManifest.xml"
                 text = path.read_text(encoding="utf-8").replace(
                     'android:label="community"', 'android:label="StitchCraft Community" android:allowBackup="false"')
@@ -75,3 +91,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    if "--unsigned-release" in sys.argv:
+        unsigned_release(ROOT / "android")

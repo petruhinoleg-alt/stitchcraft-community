@@ -1,6 +1,6 @@
 name: stitchcraft_community
 description: Make cross-stitch patterns from images, edit stitches and track progress offline.
-version: 0.1.0+1
+version: 0.1.1+2
 publish_to: none
 environment:
   sdk: ">=3.14.4 <4.0.0"

@@ -1,0 +1,244 @@
+name: Release Android APK
+
+on:
+  push:
+    tags: ['v*.*.*']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A tag push and a browser-created release may refer to the same commit.
+concurrency:
+  group: android-release-${{ github.sha }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    if: github.repository == 'petruhinoleg-alt/stitchcraft-community' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      code: ${{ steps.meta.outputs.code }}
+      publish: ${{ steps.meta.outputs.publish }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a versioned commit on main
+        id: meta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor HEAD origin/main
+          version=$(awk '$1 == "version:" {print $2}' pubspec.yaml)
+          [[ "$version" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([1-9][0-9]*)$ ]]
+          tag="v${BASH_REMATCH[1]}"
+          code="${BASH_REMATCH[2]}"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "$tag"
+          fi
+          if git rev-parse --verify -q "refs/tags/$tag" >/dev/null; then
+            test "$(git rev-parse "refs/tags/$tag^{}")" = "$(git rev-parse HEAD)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/existing" 2>/dev/null; then
+            if grep -Fxq 'StitchCraft-Community.apk' "$RUNNER_TEMP/existing"; then
+              echo "This version already has an APK. Keeping the original assets."
+              exit 0
+            fi
+          fi
+          echo "publish=yes" >> "$GITHUB_OUTPUT"
+      - name: Install Flutter 3.50.4
+        if: steps.meta.outputs.publish == 'yes'
+        run: |
+          git clone --quiet --single-branch --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = fd84ba6db81a704a5cc59ea539c3ecc244c930b3
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Test and build a universal release without signing credentials
+        if: steps.meta.outputs.publish == 'yes'
+        run: |
+          set -euo pipefail
+          flutter config --no-analytics
+          flutter --version
+          python3 prepare.py --unsigned-release
+          flutter pub get
+          dart analyze
+          flutter test
+          flutter build apk --release
+          test -s build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: steps.meta.outputs.publish == 'yes'
+        with:
+          name: unsigned-android
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+          overwrite: true
+
+  sign:
+    needs: build
+    if: needs.build.outputs.publish == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions: {}
+    env:
+      APK: StitchCraft-Community.apk
+      EXPECTED_CERT: 294dddfc9d9cc2414aa0b550a66877375719f65ff9442205032adb1b1a32dc07
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: unsigned-android
+      - name: Check package, permissions and native libraries
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+          CODE: ${{ needs.build.outputs.code }}
+        run: |
+          set -euo pipefail
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' | sort -V | tail -1)
+          test -x "$tools/apksigner"
+          echo "$tools" >> "$GITHUB_PATH"
+          "$tools/aapt" dump badging app-release.apk > badging.txt
+          head -n 4 badging.txt
+          grep -Fq "package: name='app.stitchcraft.community' versionCode='$CODE' versionName='${TAG#v}'" badging.txt
+          grep -Fq 'application-debuggable' badging.txt && exit 1
+          "$tools/aapt" dump permissions app-release.apk | tee permissions.txt
+          if grep -Fq 'android.permission.INTERNET' permissions.txt; then exit 1; fi
+          unzip -Z1 app-release.apk > entries.txt
+          for arch in arm64-v8a armeabi-v7a x86_64; do
+            grep -Fxq "lib/$arch/libapp.so" entries.txt
+            grep -Fxq "lib/$arch/libflutter.so" entries.txt
+          done
+          for resource in irises.json floss.json Manrope.ttf Regular.ttf; do
+            grep -Fxq "assets/flutter_assets/assets/$resource" entries.txt
+          done
+          "$tools/zipalign" -f -P 16 4 app-release.apk aligned.apk
+      - name: Sign on a clean runner with the Community certificate
+        env:
+          KEYSTORE: ${{ secrets.COMMUNITY_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.COMMUNITY_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" || exit 1
+          store=$(mktemp "$RUNNER_TEMP/community-XXXXXXXX")
+          trap 'rm -f "$store"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$store"
+          unset KEYSTORE
+          apksigner sign --ks "$store" --ks-type PKCS12 --ks-key-alias community \
+            --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD \
+            --v4-signing-enabled false --out "$APK" aligned.apk
+      - name: Verify the signer, alignment and checksum
+        run: |
+          set -euo pipefail
+          apksigner verify --verbose --print-certs "$APK" | tee verified.txt
+          test "$(awk '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print $NF}' verified.txt)" = "$EXPECTED_CERT"
+          zipalign -c -P 16 4 "$APK"
+          sha256sum "$APK" | tee SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verified-android
+          path: |
+            StitchCraft-Community.apk
+            SHA256SUMS.txt
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  launch:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: verified-android
+      - name: Install and open the signed APK on an Android 15 emulator
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          image="system-images;android-35;default;x86_64"
+          sdkmanager --install "emulator" "$image" >/dev/null
+          echo no | avdmanager create avd --force --name community --package "$image"
+          if ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          emulator -avd community -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..120}; do
+            kill -0 "$pid" || { tail -n 40 "$RUNNER_TEMP/emulator.log"; exit 1; }
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+            sleep 2
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell input keyevent 82
+          adb install -r StitchCraft-Community.apk
+          adb shell am start -W -n app.stitchcraft.community/.MainActivity | tee start.txt
+          grep -Fq 'Status: ok' start.txt
+          sleep 8
+          adb shell pidof app.stitchcraft.community
+          adb shell dumpsys activity activities > activities.txt
+          grep -E '(topResumedActivity|mResumedActivity|ResumedActivity).*app\.stitchcraft\.community' activities.txt
+
+  publish:
+    needs: [build, launch]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: verified-android
+      - name: Attach verified assets and check the public download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          file=StitchCraft-Community.apk
+          sha256sum -c SHA256SUMS.txt
+          url="https://github.com/$GH_REPO/releases/download/$TAG/$file"
+          if gh release view "$TAG" --json tagName > /dev/null 2>&1; then
+            gh release upload "$TAG" "$file" SHA256SUMS.txt
+          else
+            cat > notes.md <<END
+          [Скачать APK для Android]($url) · [Download for Android]($url)
+
+          Универсальная сборка StitchCraft Community для Android. Откройте «Ирисы» для знакомства или создайте схему по фото. Сохраните резервную копию JSON перед удалением приложения.
+
+          Signed Android APK for ARM64, ARMv7 and x86-64. Open the Irises sample or make a chart from a photo. Back up your charts as JSON before uninstalling.
+
+          [SHA-256](https://github.com/$GH_REPO/releases/download/$TAG/SHA256SUMS.txt) · [Build and launch checks](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID)
+          END
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "StitchCraft Community $TAG · Android" \
+              --notes-file notes.md "$file" SHA256SUMS.txt
+          fi
+          mkdir check
+          curl --retry 5 --retry-all-errors --fail --location --silent --show-error "$url" -o "check/$file"
+          curl --retry 5 --retry-all-errors --fail --location --silent --show-error "${url%/*}/SHA256SUMS.txt" -o check/SHA256SUMS.txt
+          cmp SHA256SUMS.txt check/SHA256SUMS.txt
+          (cd check && sha256sum -c SHA256SUMS.txt)
+          if [[ "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2>/dev/null || true)" == "$TAG" ]]; then
+            curl --retry 5 --retry-all-errors --fail --location --silent --show-error "https://github.com/$GH_REPO/releases/latest/download/$file" -o check/latest.apk
+            cmp "$file" check/latest.apk
+            echo "Verified the stable README link."
+          fi
+          echo "[Download $TAG]($url)" >> "$GITHUB_STEP_SUMMARY"

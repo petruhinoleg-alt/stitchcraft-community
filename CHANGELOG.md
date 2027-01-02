@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 · Android installer
+
+- Install the signed Community APK directly on Android. One package covers ARM64, ARMv7 and x86-64.
+- Use the StitchCraft mark on the Android home screen.
+- Verify the APK with the release checksum and the Community signing certificate. A release must pass the Android emulator launch check before publication.
+
 ## 0.1.0 · First Community source preview
 
 - Generate charts locally from JPEG and PNG files using DMC or Anchor palettes. Rotate the source and adjust the chart width, fabric count and number of colors.

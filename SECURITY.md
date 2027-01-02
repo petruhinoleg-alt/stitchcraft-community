@@ -1,6 +1,6 @@
 # Security and privacy
 
-The current Community preview is the version to test. Older previews do not have a separate patch branch. Please check the latest code before reporting a problem.
+Please test the latest Community release. Older versions do not have a separate patch branch. Please check the latest code before reporting a problem.
 
 ## Reporting privately
 
@@ -13,4 +13,22 @@ In the private report, include the commit or version, operating system, what hap
 - Keep chart creation and editing offline. Validate size and dimensions before processing file contents.
 - A chart, thread list, screenshot or crash log can disclose details about a person or device. Use the bundled examples for public reports.
 - Review dependencies, platform permissions and changes to the build workflow before merging changes. Keep signing material outside the checkout.
-- Only source archives are included in the initial preview. Build from the tagged source when testing this version.
+- Download Android installers from [GitHub Releases](https://github.com/petruhinoleg-alt/stitchcraft-community/releases/latest). The original v0.1.0 preview contains only source files.
+
+## Verify the Android download
+
+The package ID is `app.stitchcraft.community`. Check the file against the SHA256SUMS.txt for its release. On Windows, use `Get-FileHash .\StitchCraft-Community.apk -Algorithm SHA256`. On Linux, run `sha256sum -c SHA256SUMS.txt` in the download directory.
+
+Use Android SDK Build Tools to inspect the signing certificate.
+
+```sh
+apksigner verify --verbose --print-certs StitchCraft-Community.apk
+```
+
+The SHA-256 digest of the Community **certificate** should match the value below. The file checksum changes for each release.
+
+```text
+294dddfc9d9cc2414aa0b550a66877375719f65ff9442205032adb1b1a32dc07
+```
+
+If the signature or checksum does not match, stop and check the download source. Back up charts first if changing from a development build signed with a different key.

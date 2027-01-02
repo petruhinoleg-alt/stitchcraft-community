@@ -1,10 +1,16 @@
 # StitchCraft Community
 
+Turn a photo into a counted cross-stitch chart, pick a thread palette and mark each stitch as you go. The chart editor works on your device without an account or a server.
+
+[![Download APK · For Android](download.svg)](https://github.com/petruhinoleg-alt/stitchcraft-community/releases/latest/download/StitchCraft-Community.apk)
+
+[Скачать APK для Android](https://github.com/petruhinoleg-alt/stitchcraft-community/releases/latest/download/StitchCraft-Community.apk) · [Release notes](https://github.com/petruhinoleg-alt/stitchcraft-community/releases/latest) · [SHA-256](https://github.com/petruhinoleg-alt/stitchcraft-community/releases/latest/download/SHA256SUMS.txt)
+
+**Android 7.0 or later.** Open the downloaded APK on your device. To update, install over the previous Community release. Export your charts as JSON before uninstalling.
+
 [По-русски](README.ru.md) · [Build checks](https://github.com/petruhinoleg-alt/stitchcraft-community/actions/workflows/check.yml) · [Report a problem](https://github.com/petruhinoleg-alt/stitchcraft-community/issues)
 
-[Source releases](https://github.com/petruhinoleg-alt/stitchcraft-community/releases) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
-
-Turn a photo into a counted cross-stitch chart, pick a thread palette and mark each stitch as you go. The chart editor works on your device without an account or a server.
+[All releases](https://github.com/petruhinoleg-alt/stitchcraft-community/releases) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 ![Cross-stitch preview of Irises, a demonstration pattern bundled with StitchCraft](assets/stitched.jpg)
 
@@ -33,7 +39,7 @@ Color matching and thread lengths are estimates. Check a physical swatch before 
 
 ## Build from source
 
-This is the Community source edition for Flutter. It uses the StitchCraft Dart conversion engine, vector drawing code, palette and sample artwork with a separate mobile interface. The store edition's purchases, PRO tools and private services are outside this repository. There is no signed installer included here.
+This is the Community source edition for Flutter. It uses the StitchCraft Dart conversion engine, vector drawing code, palette and sample artwork with a separate mobile interface. The store edition's purchases, PRO tools and private services are outside this repository. Use the button above for the signed Android APK.
 
 Install [Flutter 3.50.4](https://docs.flutter.dev/get-started/install) with Dart 3.14.4 or later and Python 3.10+. For Android, set up the Android SDK and a device or emulator. For iOS, use macOS with Xcode. Check your environment with `flutter doctor`.
 
@@ -48,7 +54,7 @@ flutter run
 
 On Windows use `py -3 prepare.py` instead of `python3 prepare.py`. The script generates only missing platform folders from the installed Flutter template, under a separate Community identifier. On subsequent runs it only adds the file picker compatibility fix if the Community Android host needs it. Keep custom changes to generated files backed up outside the checkout.
 
-For an Android development build run `flutter build apk --debug`. The result is in `build/app/outputs/flutter-apk/app-debug.apk`. This build is intended for local testing. The Android workflow runs analysis, tests and a debug build. It does not publish binaries. An iOS build requires a separate check on macOS.
+For an Android development build run `flutter build apk --debug`. The result is in `build/app/outputs/flutter-apk/app-debug.apk`. This build is intended for local testing. The [release workflow](RELEASING.md) signs and checks the universal Android APK separately. An iOS build requires a separate check on macOS.
 
 ## How it works
 

@@ -1,10 +1,16 @@
 # StitchCraft Community
 
+Преврати фотографию в схему вышивки крестиком, подбери нитки и отмечай готовые стежки. Генератор и редактор работают на устройстве без регистрации и подключения к серверу.
+
+[![Скачать APK · Для Android](download-ru.svg)](https://github.com/petruhinoleg-alt/stitchcraft-community/releases/latest/download/StitchCraft-Community.apk)
+
+[Прямая ссылка на APK](https://github.com/petruhinoleg-alt/stitchcraft-community/releases/latest/download/StitchCraft-Community.apk) · [Описание выпуска](https://github.com/petruhinoleg-alt/stitchcraft-community/releases/latest) · [SHA-256](https://github.com/petruhinoleg-alt/stitchcraft-community/releases/latest/download/SHA256SUMS.txt)
+
+**Android 7.0 и новее.** Открой скачанный APK на телефоне или планшете. Для обновления установи новую версию поверх предыдущей. Перед удалением приложения сохрани схемы в JSON.
+
 [English](README.md) · [Проверки сборки](https://github.com/petruhinoleg-alt/stitchcraft-community/actions/workflows/check.yml) · [Сообщить об ошибке](https://github.com/petruhinoleg-alt/stitchcraft-community/issues)
 
 [Выпуски на GitHub](https://github.com/petruhinoleg-alt/stitchcraft-community/releases) · [Что изменилось](CHANGELOG.md) · [Безопасность](SECURITY.md)
-
-Преврати фотографию в схему вышивки крестиком, подбери нитки и отмечай готовые стежки. Генератор и редактор работают на устройстве без регистрации и подключения к серверу.
 
 ![Пример вышивки «Ирисы»](assets/stitched.jpg)
 
@@ -33,7 +39,7 @@
 
 ## Сборка
 
-Это исходная версия StitchCraft Community с собственным интерфейсом. Она использует генератор на Dart, отрисовку символов, палитру и демонстрационные материалы StitchCraft. Коммерческие функции PRO и покупки остаются в отдельной версии. Подписанного установщика в этой поставке нет.
+StitchCraft Community — открытая версия с собственным интерфейсом. Она использует генератор на Dart, отрисовку символов, палитру и демонстрационные материалы StitchCraft. Коммерческие функции PRO и покупки остаются в отдельной версии. Готовый APK для Android доступен по кнопке в начале страницы.
 
 Установи [Flutter 3.50.4](https://docs.flutter.dev/get-started/install) с Dart 3.14.4 или новее и Python 3.10+. Для Android нужны Android SDK и эмулятор или телефон. Для iOS требуется macOS с Xcode. Проверь окружение командой `flutter doctor`.
 
@@ -50,7 +56,7 @@ flutter run
 
 В macOS и Linux используй `python3 prepare.py`. Скрипт создаёт недостающие каталоги платформ из шаблона Flutter. При повторном запуске он также проверяет совместимость модуля выбора файлов с Gradle. Для Community используется отдельный идентификатор приложения. Изменения в сгенерированных каталогах не отслеживаются Git.
 
-Для тестовой сборки Android выполни `flutter build apk --debug`. Результат появится в `build/app/outputs/flutter-apk/app-debug.apk`. Сборку iOS нужно проверять отдельно на macOS.
+Для тестовой сборки Android выполни `flutter build apk --debug`. Результат появится в `build/app/outputs/flutter-apk/app-debug.apk`. Сборку iOS нужно проверять отдельно на macOS. [Выпуск подписанных APK](RELEASING.md) выполняется в GitHub Actions.
 
 ## Код и данные
 
